@@ -107,9 +107,11 @@ mesmo código devolve o mesmo protocolo, sem duplicar o pedido; código diferent
 
 ### RF-06 — Detecção de pedidos parecidos
 
-Ao informar tipo e endereço, consultar pedidos abertos semelhantes por tokens de endereço, texto contido
-ou distância de até 300 m (quando há coordenadas) e exibir até 3 resultados com tipo, status e distância.
-Não devolver protocolo, endereço, descrição, contato ou qualquer dado do pedido existente.
+Ao informar tipo e endereço, consultar pedidos abertos do mesmo tipo que estejam no mesmo logradouro com
+numeração a até 50 de diferença (ou ambos sem número), ou a até 50 m por GPS. Palavras genéricas ("Rua",
+"Centro") não bastam, e abreviações como "Av." são reconhecidas. Exibir até 3 resultados com tipo, status,
+distância (só quando dentro do raio) e faixa de tempo em aberto. O aviso é informativo e não impede o envio;
+pedidos concluídos ou indeferidos não geram aviso. Não devolver protocolo, endereço, descrição, contato ou qualquer dado do pedido existente.
 
 **Aceite:** endereço semelhante ao `PREF-2026-000001` exibe um aviso informativo com tipo/status/distância,
 sem revelar protocolo ou endereço cadastrado no pedido original.
@@ -466,12 +468,13 @@ endereço, foto, histórico nem dados internos.
 ### 6.8 `GET /api/solicitacoes/semelhantes`
 
 Parâmetros: `tipo` (obrigatório), `endereco`, `latitude`, `longitude`. Retorna até 3 pedidos abertos
-semelhantes, **sem protocolo, endereço, descrição ou contato**:
+semelhantes, **sem protocolo, endereço, descrição, datas ou contato**. `abertoHa` é uma faixa
+(`ate_7_dias`, `ate_30_dias` ou `mais_de_30_dias`):
 
 ```json
 { "dados": [
   { "tipo": "iluminacao", "tipoTitulo": "Iluminação pública",
-    "status": "em_analise", "distanciaMetros": null }
+    "status": "em_analise", "distanciaMetros": null, "abertoHa": "ate_30_dias" }
 ] }
 ```
 

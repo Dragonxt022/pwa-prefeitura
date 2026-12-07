@@ -12,6 +12,7 @@ import {
   buscarSetor,
   listarSetores,
 } from '../dominio/catalogo.js'
+import { interpretarEndereco, mesmoLocal } from '../dominio/enderecos.js'
 import { normalizarSolicitacao } from '../dominio/normalizacao.js'
 import { classificarSolicitacao, MODELO_TRIAGEM } from '../dominio/triagem.js'
 import {
@@ -271,45 +272,46 @@ export async function avaliarSolicitacao(protocolo, { nota, comentario }) {
   return repositorioSolicitacoes.salvar(solicitacao)
 }
 
+/** Raio em que o GPS, sozinho, indica o mesmo ponto. */
+const RAIO_SEMELHANTE_METROS = 50
+
+function distanciaEmMetros(origem, destino) {
+  const dLat = (origem.latitude - Number(destino.latitude)) * 111_320
+  const dLng =
+    (origem.longitude - Number(destino.longitude)) *
+    111_320 *
+    Math.cos((origem.latitude * Math.PI) / 180)
+  return Math.round(Math.sqrt(dLat ** 2 + dLng ** 2))
+}
+
+/** Faixa de tempo, e não a data, para não identificar o pedido de outra pessoa. */
+function faixaAberto(criadoEm) {
+  const dias = (Date.now() - new Date(criadoEm).getTime()) / 86_400_000
+  if (dias <= 7) return 'ate_7_dias'
+  if (dias <= 30) return 'ate_30_dias'
+  return 'mais_de_30_dias'
+}
+
 export function listarSemelhantes({ tipo, endereco, latitude, longitude }) {
   if (!tipo) return []
 
-  const tokens = normalizarTexto(endereco)
-    .split(/[^a-z0-9]+/)
-    .filter((token) => token.length >= 3)
-  const lat = Number(latitude)
-  const lng = Number(longitude)
-  const temCoordenadas = Number.isFinite(lat) && Number.isFinite(lng)
+  const informado = interpretarEndereco(endereco)
+  const origem = { latitude: Number(latitude), longitude: Number(longitude) }
+  const temCoordenadas =
+    Number.isFinite(origem.latitude) && Number.isFinite(origem.longitude)
 
   return repositorioSolicitacoes
-    .listarTodas()
-    .filter((item) => item.tipo === tipo && STATUS_ABERTOS.includes(item.status))
+    .listarParaComparacao({ tipo, status: STATUS_ABERTOS })
     .map((item) => {
-      const tokensItem = normalizarTexto(item.endereco)
-        .split(/[^a-z0-9]+/)
-        .filter((token) => token.length >= 3)
-      const comuns = tokens.filter((token) => tokensItem.includes(token)).length
-      const textoParecido =
-        Boolean(endereco) &&
-        (normalizarTexto(item.endereco).includes(normalizarTexto(endereco)) ||
-          normalizarTexto(endereco).includes(normalizarTexto(item.endereco)))
-
-      let distanciaMetros = null
-      if (temCoordenadas && item.localizacao) {
-        const dLat = (lat - Number(item.localizacao.latitude)) * 111_320
-        const dLng =
-          (lng - Number(item.localizacao.longitude)) *
-          111_320 *
-          Math.cos((lat * Math.PI) / 180)
-        distanciaMetros = Math.round(Math.sqrt(dLat ** 2 + dLng ** 2))
+      const distancia = temCoordenadas && item.localizacao
+        ? distanciaEmMetros(origem, item.localizacao)
+        : null
+      const perto = distancia !== null && distancia <= RAIO_SEMELHANTE_METROS
+      return {
+        item,
+        distanciaMetros: perto ? distancia : null,
+        corresponde: perto || mesmoLocal(informado, interpretarEndereco(item.endereco)),
       }
-
-      const corresponde =
-        (tokens.length > 0 && comuns >= 2) ||
-        textoParecido ||
-        (distanciaMetros !== null && distanciaMetros <= 300)
-
-      return { item, corresponde, distanciaMetros }
     })
     .filter(({ corresponde }) => corresponde)
     .slice(0, 3)
@@ -320,6 +322,7 @@ export function listarSemelhantes({ tipo, endereco, latitude, longitude }) {
       tipoTitulo: item.tipoTitulo,
       status: item.status,
       distanciaMetros,
+      abertoHa: faixaAberto(item.criadoEm),
     }))
 }
 

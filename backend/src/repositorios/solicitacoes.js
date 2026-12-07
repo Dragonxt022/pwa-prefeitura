@@ -22,6 +22,23 @@ export function listarTodas() {
   return estado.solicitacoes.map(clonar)
 }
 
+/**
+ * Somente os campos usados para comparar pedidos. Filtra antes de copiar e deixa
+ * a foto de fora: a consulta é pública e frequente.
+ */
+export function listarParaComparacao({ tipo, status }) {
+  return estado.solicitacoes
+    .filter((item) => item.tipo === tipo && status.includes(item.status))
+    .map((item) => ({
+      tipo: item.tipo,
+      tipoTitulo: item.tipoTitulo,
+      status: item.status,
+      endereco: item.endereco,
+      criadoEm: item.criadoEm,
+      localizacao: item.localizacao ? { ...item.localizacao } : null,
+    }))
+}
+
 /** Atualiza o cache local depois de uma gravação feita diretamente no banco. */
 export function atualizarCache(solicitacao) {
   if (!solicitacao?.protocolo) return

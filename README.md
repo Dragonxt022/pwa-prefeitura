@@ -252,7 +252,7 @@ Rotas públicas:
 | GET | `/servicos` | Catálogo com os 8 serviços ativos |
 | GET | `/avisos` | Avisos da cidade |
 | GET | `/perfil` | Perfil fictício |
-| GET | `/solicitacoes/semelhantes?tipo=&endereco=&latitude=&longitude=` | Pedidos parecidos: apenas tipo, status e distância; sem protocolo, endereço ou contato |
+| GET | `/solicitacoes/semelhantes?tipo=&endereco=&latitude=&longitude=` | Pedidos parecidos: apenas tipo, status, distância e faixa de tempo em aberto; sem protocolo, endereço ou contato |
 | POST | `/solicitacoes` | Cria solicitação; exige `codigoAcesso` no corpo e devolve protocolo sem o hash |
 | GET | `/solicitacoes/:protocolo` | Consulta com histórico; exige o cabeçalho `x-codigo-acesso` |
 | GET | `/solicitacoes/:protocolo/status` | Status atual, setor e SLA; exige `x-codigo-acesso` |
