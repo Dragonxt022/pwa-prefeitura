@@ -44,7 +44,7 @@ const ptBR = {
 
   // Navegação e administração
   'app.pularConteudo': 'Pular para o conteúdo',
-  'app.catalogo': 'Catálogo',
+  'app.catalogo': 'Todos os serviços',
   'app.gestao': 'Gestão',
   'app.rodapeVersao': 'Demonstração com dados fictícios · v0.1.0',
   'app.atualizacoes': '{{quantidade}} atualizações',

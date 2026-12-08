@@ -24,27 +24,27 @@ export const STATUS_INFO = {
   recebida: {
     rotulo: 'Recebida',
     tom: 'info',
-    descricao: 'Aguardando triagem da equipe.',
+    descricao: 'Recebemos seu pedido. A equipe ainda vai olhar.',
   },
   em_analise: {
     rotulo: 'Em análise',
     tom: 'atencao',
-    descricao: 'A equipe está avaliando o local.',
+    descricao: 'A equipe está olhando o seu pedido.',
   },
   em_execucao: {
     rotulo: 'Em execução',
     tom: 'execucao',
-    descricao: 'Serviço em andamento no endereço.',
+    descricao: 'A equipe está resolvendo o problema.',
   },
   concluida: {
     rotulo: 'Concluída',
     tom: 'sucesso',
-    descricao: 'Serviço concluído.',
+    descricao: 'Pronto! O pedido foi atendido.',
   },
   indeferida: {
     rotulo: 'Indeferida',
     tom: 'erro',
-    descricao: 'Solicitação não atendida.',
+    descricao: 'A prefeitura não pôde atender. Veja o motivo no andamento.',
   },
 }
 

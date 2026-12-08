@@ -1,12 +1,12 @@
 import {
   BellRing,
   Check,
+  ClipboardList,
   ExternalLink,
   Home,
   Mail,
   Phone,
   Plus,
-  Search,
   UploadCloud,
   UserRound,
   WifiOff,
@@ -15,7 +15,6 @@ import { useEffect } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import logoColorido from '../assets/logo-icone-colorido.png'
 import logoBranco from '../assets/logo-icone-branco.png'
-import AvisoNotificacoes from './AvisoNotificacoes'
 import MenuAcessibilidade from './MenuAcessibilidade'
 import { useConfiguracoes } from '../contexto/useConfiguracoes.js'
 import { useAtualizacoes } from '../hooks/useAtualizacoes'
@@ -26,9 +25,9 @@ import { useI18n } from '../i18n/useI18n.js'
 
 const ITENS = [
   { para: '/', rotulo: 'Início', Icone: Home, fim: true },
-  { para: '/nova-solicitacao', rotulo: 'Solicitar', Icone: Plus },
-  { para: '/acompanhar', rotulo: 'Acompanhar', Icone: Search },
-  { para: '/perfil', rotulo: 'Perfil', Icone: UserRound },
+  { para: '/nova-solicitacao', rotulo: 'Pedir', Icone: Plus },
+  { para: '/acompanhar', rotulo: 'Meus pedidos', Icone: ClipboardList },
+  { para: '/perfil', rotulo: 'Conta', Icone: UserRound },
 ]
 
 function rotuloComBadge(rotulo, badge) {
@@ -108,15 +107,15 @@ export default function Layout() {
               </NavLink>
             ))}
           </nav>
+
+          <MenuAcessibilidade />
         </div>
       </header>
-
-      <AvisoNotificacoes />
 
       {!online && (
         <div className="faixa-offline" role="status">
           <WifiOff aria-hidden="true" />
-          <span>Sem conexão — usando dados salvos.</span>
+          <span>Sem internet. Você pode fazer o pedido mesmo assim.</span>
         </div>
       )}
 
@@ -125,8 +124,8 @@ export default function Layout() {
           <UploadCloud aria-hidden="true" />
           <span>
             {pendentes === 1
-              ? '1 pedido aguardando conexão para ser enviado.'
-              : `${pendentes} pedidos aguardando conexão para serem enviados.`}
+              ? '1 pedido guardado. Vai ser enviado quando a internet voltar.'
+              : `${pendentes} pedidos guardados. Vão ser enviados quando a internet voltar.`}
           </span>
         </div>
       )}
@@ -139,7 +138,7 @@ export default function Layout() {
         >
           <Check aria-hidden="true" />
           <span>Pedido enviado: {envioRecente.protocolo}</span>
-          <Link to={`/acompanhar?protocolo=${envioRecente.protocolo}`}>Acompanhar</Link>
+          <Link to={`/acompanhar?protocolo=${envioRecente.protocolo}`}>Ver</Link>
         </div>
       )}
 
@@ -213,8 +212,6 @@ export default function Layout() {
           </NavLink>
         ))}
       </nav>
-
-      <MenuAcessibilidade />
     </div>
   )
 }

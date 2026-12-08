@@ -7,6 +7,9 @@ import { carregarRascunho, limparRascunho, salvarRascunho } from '../servicos/ra
 import {
   FORMULARIO_VAZIO,
   LIMITES,
+  descricaoParaEnvio,
+  enderecoParaEnvio,
+  erroDoLocal,
   formatarCep,
   normalizar,
   novoClientId,
@@ -34,10 +37,10 @@ function camposDoPerfil(cidadao) {
 function avisoDaFila(fila) {
   if (!fila?.ativo) return ''
   if (fila.aceito === false && fila.motivo === 'fila_cheia') {
-    return 'A triagem automática está temporariamente sobrecarregada. Seu pedido será analisado pela equipe e não precisa ser enviado novamente.'
+    return 'Muitos pedidos agora. O seu vale do mesmo jeito e a equipe vai olhar. Não precisa enviar de novo.'
   }
   if (fila.aviso) {
-    return 'Muitas solicitações neste momento. Seu pedido será registrado normalmente, mas a sugestão automática de setor pode levar alguns minutos.'
+    return 'Muitos pedidos agora. O seu vale do mesmo jeito, mas a análise pode demorar um pouco mais.'
   }
   return ''
 }
@@ -67,7 +70,7 @@ export function useNovaSolicitacao({ tipoInicial = '' } = {}) {
   const [codigoCopiado, setCodigoCopiado] = useState(false)
   const [rascunhoStatus, setRascunhoStatus] = useState(
     rascunhoInicial?.formulario && temConteudo(rascunhoInicial.formulario)
-      ? 'Rascunho restaurado. Continue de onde parou.'
+      ? 'Você já tinha começado este pedido.'
       : '',
   )
   const [filaTriagem, setFilaTriagem] = useState(null)
@@ -115,11 +118,14 @@ export function useNovaSolicitacao({ tipoInicial = '' } = {}) {
     aoAlterarFoto: (valor) => alterar('foto', valor),
   })
   const localizacao = useLocalizacaoSolicitacao({
-    aoAlterarLocalizacao: (valor) => alterar('localizacao', valor),
+    aoAlterarLocalizacao: (valor) => {
+      alterar('localizacao', valor)
+      if (valor) setErros((atuais) => ({ ...atuais, endereco: undefined }))
+    },
   })
   const semelhanca = useSolicitacaoSemelhante({
     tipo: formulario.tipo,
-    endereco: formulario.endereco,
+    endereco: enderecoParaEnvio(formulario),
     localizacao: formulario.localizacao,
   })
 
@@ -143,7 +149,7 @@ export function useNovaSolicitacao({ tipoInicial = '' } = {}) {
 
     const timer = window.setTimeout(() => {
       const salvo = salvarRascunho(formulario)
-      setRascunhoStatus(salvo ? 'Rascunho salvo neste aparelho.' : 'Não foi possível salvar o rascunho.')
+      setRascunhoStatus(salvo ? '' : 'Não deu para guardar o que você escreveu. Envie sem fechar o app.')
     }, 700)
 
     return () => window.clearTimeout(timer)
@@ -185,6 +191,13 @@ export function useNovaSolicitacao({ tipoInicial = '' } = {}) {
     cep.limpar()
   }
 
+  /** Confere o local antes de avançar e mostra o que falta. */
+  function conferirLocal() {
+    const erro = erroDoLocal(formulario)
+    setErros((atuais) => ({ ...atuais, endereco: erro || undefined }))
+    return !erro
+  }
+
   function selecionarServico(id) {
     alterar('tipo', id)
     setBuscaServico('')
@@ -196,7 +209,7 @@ export function useNovaSolicitacao({ tipoInicial = '' } = {}) {
     if (!persistiu) {
       setErroGeral(
         new Error(
-          'Não há espaço no aparelho para guardar este pedido. Tente sem a foto ou libere armazenamento.',
+          'O celular está sem espaço para guardar o pedido. Tire a foto do pedido ou apague arquivos do celular.',
         ),
       )
       return false
@@ -234,8 +247,8 @@ export function useNovaSolicitacao({ tipoInicial = '' } = {}) {
 
     const payload = {
       tipo: formulario.tipo,
-      descricao: formulario.descricao,
-      endereco: formulario.endereco,
+      descricao: descricaoParaEnvio(formulario, servicoSelecionado?.titulo),
+      endereco: enderecoParaEnvio(formulario),
       contato: formulario.contato,
       foto: formulario.foto,
       localizacao: formulario.localizacao,
@@ -340,6 +353,7 @@ export function useNovaSolicitacao({ tipoInicial = '' } = {}) {
     resumoErroRef,
     alterar,
     alterarCep,
+    conferirLocal,
     selecionarServico,
     enviar,
     copiarProtocolo,

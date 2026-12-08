@@ -15,8 +15,8 @@ export default function PedidoPendente({ pendente, servicoSelecionado, aoNovaSol
         </span>
         <h1>Pedido salvo</h1>
         <p className="texto-suave">
-          Não foi possível enviar agora. O pedido está guardado neste aparelho e será
-          enviado automaticamente assim que a conexão voltar.
+          Está sem internet ou o sistema não respondeu. O pedido está guardado neste celular
+          e vai ser enviado sozinho quando a conexão voltar.
         </p>
 
         <ul className="lista-dados">
@@ -36,7 +36,7 @@ export default function PedidoPendente({ pendente, servicoSelecionado, aoNovaSol
               <MapPin aria-hidden="true" />
             </span>
             <span className="lista-dados__texto">
-              <span className="lista-dados__rotulo">Endereço</span>
+              <span className="lista-dados__rotulo">Local</span>
               <strong className="lista-dados__valor">{pendente.endereco}</strong>
             </span>
           </li>
@@ -44,7 +44,7 @@ export default function PedidoPendente({ pendente, servicoSelecionado, aoNovaSol
 
         <p className="alerta alerta--info">
           <Info aria-hidden="true" />
-          <span>O protocolo será gerado no envio. Acompanhe a fila em “Meus pedidos”.</span>
+          <span>O número do pedido aparece depois do envio, em “Meus pedidos”.</span>
         </p>
 
         <div className="acoes acoes--centro">
@@ -53,7 +53,7 @@ export default function PedidoPendente({ pendente, servicoSelecionado, aoNovaSol
             <ArrowRight aria-hidden="true" />
           </Link>
           <button type="button" className="botao botao--secundario" onClick={aoNovaSolicitacao}>
-            Nova solicitação
+            Fazer outro pedido
           </button>
         </div>
       </div>

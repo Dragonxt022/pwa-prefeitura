@@ -6,12 +6,12 @@ export function useLocalizacaoSolicitacao({ aoAlterarLocalizacao }) {
 
   function capturar() {
     if (!navigator.geolocation) {
-      setMensagem('Este navegador não oferece localização.')
+      setMensagem('Este celular não informa o local. Escreva o nome da rua.')
       return
     }
 
     setLocalizando(true)
-    setMensagem('Obtendo sua localização…')
+    setMensagem('Procurando onde você está…')
     navigator.geolocation.getCurrentPosition(
       (posicao) => {
         const localizacao = {
@@ -20,15 +20,15 @@ export function useLocalizacaoSolicitacao({ aoAlterarLocalizacao }) {
           precisao: Math.round(posicao.coords.accuracy),
         }
         aoAlterarLocalizacao(localizacao)
-        setMensagem(`Localização anexada com precisão de aproximadamente ${localizacao.precisao} m.`)
+        setMensagem('Pronto, marcamos o local onde você está.')
         setLocalizando(false)
       },
       (falha) => {
         setLocalizando(false)
         setMensagem(
           falha.code === falha.PERMISSION_DENIED
-            ? 'Permissão de localização não concedida. Você pode informar o endereço.'
-            : 'Não foi possível obter a localização. Tente novamente ou siga só com o endereço.',
+            ? 'O celular não deixou ver onde você está. Escreva o nome da rua.'
+            : 'Não achamos o local. Tente de novo ou escreva o nome da rua.',
         )
       },
       { enableHighAccuracy: true, timeout: 12_000, maximumAge: 60_000 },
@@ -37,7 +37,7 @@ export function useLocalizacaoSolicitacao({ aoAlterarLocalizacao }) {
 
   function remover() {
     aoAlterarLocalizacao(null)
-    setMensagem('Localização removida.')
+    setMensagem('Local desmarcado.')
   }
 
   function limpar() {

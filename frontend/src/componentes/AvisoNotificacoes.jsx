@@ -55,8 +55,8 @@ export default function AvisoNotificacoes() {
         <strong>{bloqueada ? 'Notificações bloqueadas' : 'Ative as notificações'}</strong>
         <p>
           {bloqueada
-            ? 'Libere a permissão nas configurações do navegador para ser avisado sobre suas solicitações.'
-            : 'Receba um aviso neste aparelho quando o status das suas solicitações mudar.'}
+            ? 'Para receber avisos dos seus pedidos, libere as notificações nas configurações do navegador.'
+            : 'O celular avisa quando o seu pedido andar.'}
         </p>
         {mensagem && <p>{mensagem}</p>}
       </div>

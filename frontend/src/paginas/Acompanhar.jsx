@@ -1,5 +1,5 @@
 import {
-  ArrowRight,
+  ArrowLeft,
   Building2,
   CalendarDays,
   Clock3,
@@ -13,6 +13,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import Avaliacao from '../componentes/Avaliacao'
+import AvisoNotificacoes from '../componentes/AvisoNotificacoes'
 import ErrorState from '../componentes/ErrorState'
 import { IlustracaoBusca } from '../componentes/Ilustracoes'
 import { SkeletonBloco } from '../componentes/Loading'
@@ -27,7 +28,6 @@ import {
 import { useCidadao } from '../contexto/useCidadao'
 import { CODIGOS_ERRO } from '../utils/erros'
 import {
-  listarConsultas,
   listarPedidos,
   marcarNotificacoesLidas,
   marcarPedidoVisto,
@@ -56,7 +56,6 @@ export default function Acompanhar() {
   const [erro, setErro] = useState(null)
   const [carregando, setCarregando] = useState(false)
   const [aviso, setAviso] = useState('')
-  const [recentes, setRecentes] = useState(listarConsultas)
   const [pedidos, setPedidos] = useState(listarPedidos)
   const [minhas, setMinhas] = useState([])
   const [carregandoMinhas, setCarregandoMinhas] = useState(false)
@@ -73,7 +72,7 @@ export default function Acompanhar() {
     setResultado(null)
 
     if (!limpo) {
-      setAviso('Informe o protocolo.')
+      setAviso('Escreva o número do pedido.')
       campoRef.current?.focus()
       return
     }
@@ -89,7 +88,7 @@ export default function Acompanhar() {
       const dados = await consultarSolicitacao(limpo, codigoAcesso)
       setResultado(dados)
       setDetalheConta(false)
-      setRecentes(registrarConsulta(dados.protocolo))
+      registrarConsulta(dados.protocolo)
       registrarPedido(dados, codigoAcesso)
       marcarPedidoVisto(dados.protocolo)
       setPedidos(listarPedidos())
@@ -172,7 +171,7 @@ export default function Acompanhar() {
       setResultado(dados)
       setDetalheConta(true)
       setParams({ protocolo }, { replace: true })
-      setRecentes(registrarConsulta(dados.protocolo))
+      registrarConsulta(dados.protocolo)
       marcarNotificacoesLidas()
       window.dispatchEvent(new CustomEvent('prefeitura:notificacoes'))
     } catch (falha) {
@@ -229,175 +228,22 @@ export default function Acompanhar() {
   return (
     <div className="pagina pagina--estreita">
       <header className="cabecalho-pagina">
-        <p className="cabecalho-pagina__sobre">Acompanhar</p>
-        <h1>Seu protocolo</h1>
-        <p className="texto-suave">
-          Informe o número do protocolo para acompanhar o andamento, ou abra um dos seus pedidos.
-        </p>
+        {resultado && (
+          <button type="button" className="voltar-link" onClick={voltarParaPedidos}>
+            <ArrowLeft aria-hidden="true" />
+            Voltar
+          </button>
+        )}
+        <h1>{resultado ? 'Andamento do pedido' : 'Meus pedidos'}</h1>
       </header>
-
-      <form className="cartao consulta" onSubmit={aoEnviar} noValidate>
-        <div className="consulta__campos">
-          <div className={`campo${aviso ? ' campo--erro' : ''}`}>
-            <label htmlFor="protocolo">Número do protocolo</label>
-            <div className="campo__controle campo__controle--busca">
-              <Search aria-hidden="true" />
-              <input
-                ref={campoRef}
-                id="protocolo"
-                type="text"
-                inputMode="text"
-                autoComplete="off"
-                spellCheck={false}
-                placeholder="PREF-2026-000001"
-                value={valor}
-                onChange={(evento) => {
-                  setValor(evento.target.value.toUpperCase())
-                  setAviso('')
-                }}
-                aria-invalid={Boolean(aviso)}
-                aria-describedby={aviso ? 'erro-protocolo' : 'ajuda-protocolo'}
-              />
-            </div>
-            <p className="campo__ajuda" id="ajuda-protocolo">
-              O número aparece na confirmação do pedido e em “Meus pedidos”.
-            </p>
-            {aviso && (
-              <p className="campo__erro" id="erro-protocolo">
-                {aviso}
-              </p>
-            )}
-          </div>
-        </div>
-
-        <button type="submit" className="botao botao--primario" disabled={carregando}>
-          {carregando ? (
-            <>
-              <LoaderCircle className="girando" aria-hidden="true" />
-              Buscando
-            </>
-          ) : (
-            <>
-              <Search aria-hidden="true" />
-              Buscar
-            </>
-          )}
-        </button>
-      </form>
-
-      {cidadao && !resultado && (
-        <section className="meus-pedidos" aria-labelledby="titulo-pedidos-conta">
-          <div className="secao__cabecalho">
-            <div>
-              <h2 id="titulo-pedidos-conta">Pedidos da minha conta</h2>
-              <p className="secao__apoio">Sincronizados com o servidor.</p>
-            </div>
-            <span className="secao__contagem">{minhas.length}</span>
-          </div>
-
-          {carregandoMinhas ? (
-            <SkeletonBloco linhas={2} />
-          ) : minhas.length === 0 ? (
-            <p className="texto-suave">
-              Nenhum pedido vinculado ainda. Pedidos feitos com a conta entram aqui automaticamente.
-            </p>
-          ) : (
-            <ul className="lista-pedidos">
-              {minhas.map((pedido) => (
-                <li key={pedido.protocolo}>
-                  <button
-                    type="button"
-                    className="pedido-card"
-                    onClick={() => abrirPedidoConta(pedido.protocolo)}
-                    aria-label={`Abrir ${pedido.protocolo}, ${pedido.tipoTitulo ?? 'serviço'}`}
-                  >
-                    <span className="pedido-card__topo">
-                      <code>{pedido.protocolo}</code>
-                      <StatusBadge status={pedido.status} />
-                    </span>
-                    <strong className="pedido-card__titulo">{pedido.tipoTitulo ?? 'Serviço'}</strong>
-                    <span className="pedido-card__endereco">{pedido.endereco}</span>
-                    <span className="pedido-card__rodape">
-                      <span>Atualizado em {formatarDataHora(pedido.atualizadoEm)}</span>
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-
-          <p className="campo__ajuda">
-            Para trazer um pedido antigo para a conta, consulte-o com protocolo e código de acesso.
-          </p>
-        </section>
-      )}
-
-      {!resultado && pedidosLocais.length > 0 && (
-        <section className="meus-pedidos" aria-labelledby="titulo-meus-pedidos">
-          <div className="secao__cabecalho">
-            <div>
-              <h2 id="titulo-meus-pedidos">Meus pedidos</h2>
-              <p className="secao__apoio">Salvos neste aparelho.</p>
-            </div>
-            <span className="secao__contagem">{pedidosLocais.length}</span>
-          </div>
-          <ul className="lista-pedidos">
-            {pedidosLocais.map((pedido) => {
-              const atualizado = pedido.vistoEm !== pedido.atualizadoEm
-              return (
-                <li key={pedido.protocolo}>
-                  <button
-                    type="button"
-                    className={`pedido-card${atualizado ? ' is-atualizado' : ''}`}
-                    onClick={() => abrirPedido(pedido.protocolo)}
-                    aria-label={`Abrir ${pedido.protocolo}, ${pedido.tipoTitulo ?? 'serviço'}`}
-                  >
-                    <span className="pedido-card__topo">
-                      <code>{pedido.protocolo}</code>
-                      <StatusBadge status={pedido.status} />
-                    </span>
-                    <strong className="pedido-card__titulo">{pedido.tipoTitulo ?? 'Serviço'}</strong>
-                    <span className="pedido-card__endereco">{pedido.endereco}</span>
-                    <span className="pedido-card__rodape">
-                      <span>Atualizado em {formatarDataHora(pedido.atualizadoEm)}</span>
-                      {atualizado && (
-                        <span className="pedido-card__novo">
-                          <span className="pedido-card__ponto" aria-hidden="true" />
-                          Atualizado
-                        </span>
-                      )}
-                    </span>
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
-        </section>
-      )}
-
-      {recentes.length > 0 && !resultado && (
-        <section className="recentes" aria-labelledby="titulo-recentes">
-          <h2 id="titulo-recentes">Consultas recentes</h2>
-          <ul>
-            {recentes.map((item) => (
-              <li key={item.protocolo}>
-                <button type="button" className="chip" onClick={() => abrirPedido(item.protocolo)}>
-                  <Clock3 aria-hidden="true" />
-                  {item.protocolo}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
 
       {carregando && <SkeletonBloco linhas={4} />}
 
       {naoEncontrado && (
         <div className="cartao estado-vazio" role="status">
           <IlustracaoBusca className="estado-vazio__arte" />
-          <h2>Protocolo não encontrado</h2>
-          <p>Confira o número e tente novamente.</p>
+          <h2>Não achamos esse pedido</h2>
+          <p>Confira o número. Ele é parecido com este:</p>
           <code className="exemplo-protocolo">PREF-2026-000001</code>
         </div>
       )}
@@ -413,7 +259,7 @@ export default function Acompanhar() {
               <visual.Icone aria-hidden="true" />
             </span>
             <div className="resultado__protocolo">
-              <span>Protocolo</span>
+              <span>Número do pedido</span>
               <h2 id="titulo-resultado" className="protocolo-numero">
                 {resultado.protocolo}
               </h2>
@@ -429,17 +275,20 @@ export default function Acompanhar() {
             </div>
           </div>
 
-          <p className="resultado__descricao">{status.descricao}</p>
+          <p className="resultado__descricao">
+            <strong>{status.descricao}</strong>
+          </p>
 
-          {prazo && (
+          {prazo && !prazo.encerrado && (
             <div className={`prazo${prazo.vencido ? ' prazo--atrasado' : ''}`}>
               <span className="prazo__icone">
                 <Clock3 aria-hidden="true" />
               </span>
               <span>
-                <span className="prazo__rotulo">Prazo estimado</span>
+                <span className="prazo__rotulo">Deve ficar pronto até</span>
                 <strong>
-                  {prazo.data} · {prazo.rotulo}
+                  {prazo.data}
+                  {prazo.vencido ? ' (está atrasado)' : ''}
                 </strong>
               </span>
             </div>
@@ -461,7 +310,7 @@ export default function Acompanhar() {
                   <Building2 aria-hidden="true" />
                 </span>
                 <span className="lista-dados__texto">
-                  <span className="lista-dados__rotulo">Setor responsável</span>
+                  <span className="lista-dados__rotulo">Quem cuida</span>
                   <strong className="lista-dados__valor">{resultado.setorNome}</strong>
                 </span>
               </li>
@@ -471,11 +320,11 @@ export default function Acompanhar() {
                 <MapPin aria-hidden="true" />
               </span>
               <span className="lista-dados__texto">
-                <span className="lista-dados__rotulo">Endereço</span>
+                <span className="lista-dados__rotulo">Local</span>
                 <strong className="lista-dados__valor">{resultado.endereco}</strong>
                 {resultado.localizacao && (
                   <a href={urlDoMapa(resultado.localizacao)} target="_blank" rel="noreferrer">
-                    Ver no mapa (online)
+                    Ver no mapa
                   </a>
                 )}
               </span>
@@ -485,7 +334,7 @@ export default function Acompanhar() {
                 <CalendarDays aria-hidden="true" />
               </span>
               <span className="lista-dados__texto">
-                <span className="lista-dados__rotulo">Aberto em</span>
+                <span className="lista-dados__rotulo">Pedido feito em</span>
                 <strong className="lista-dados__valor">{formatarDataHora(resultado.criadoEm)}</strong>
               </span>
             </li>
@@ -508,7 +357,7 @@ export default function Acompanhar() {
           )}
 
           <section className="resultado__historico" aria-labelledby="titulo-historico">
-            <h3 id="titulo-historico">Histórico</h3>
+            <h3 id="titulo-historico">O que já aconteceu</h3>
             <ol className="linha-tempo">
               {resultado.historico.map((evento, indice) => {
                 const atual = indice === resultado.historico.length - 1
@@ -566,15 +415,160 @@ export default function Acompanhar() {
           <div className="acoes">
             <Link className="botao botao--secundario" to="/nova-solicitacao">
               <Plus aria-hidden="true" />
-              Nova solicitação
+              Fazer outro pedido
             </Link>
-            <button type="button" className="botao botao--secundario" onClick={voltarParaPedidos}>
-              Meus pedidos
-              <ArrowRight aria-hidden="true" />
-            </button>
           </div>
         </article>
       )}
+
+      {cidadao && !resultado && (
+        <section className="meus-pedidos" aria-labelledby="titulo-pedidos-conta">
+          <div className="secao__cabecalho">
+            <div>
+              <h2 id="titulo-pedidos-conta">Pedidos da minha conta</h2>
+            </div>
+            <span className="secao__contagem">{minhas.length}</span>
+          </div>
+
+          {carregandoMinhas ? (
+            <SkeletonBloco linhas={2} />
+          ) : minhas.length === 0 ? (
+            <p className="texto-suave">
+              Os pedidos feitos com a sua conta aparecem aqui.
+            </p>
+          ) : (
+            <ul className="lista-pedidos">
+              {minhas.map((pedido) => (
+                <li key={pedido.protocolo}>
+                  <button
+                    type="button"
+                    className="pedido-card"
+                    onClick={() => abrirPedidoConta(pedido.protocolo)}
+                    aria-label={`Abrir ${pedido.protocolo}, ${pedido.tipoTitulo ?? 'serviço'}`}
+                  >
+                    <span className="pedido-card__topo">
+                      <code>{pedido.protocolo}</code>
+                      <StatusBadge status={pedido.status} />
+                    </span>
+                    <strong className="pedido-card__titulo">{pedido.tipoTitulo ?? 'Serviço'}</strong>
+                    <span className="pedido-card__endereco">{pedido.endereco}</span>
+                    <span className="pedido-card__rodape">
+                      <span>Atualizado em {formatarDataHora(pedido.atualizadoEm)}</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <p className="campo__ajuda">
+            Falta um pedido antigo? Procure pelo número no celular em que ele foi feito.
+          </p>
+        </section>
+      )}
+
+      {!resultado && pedidosLocais.length > 0 && (
+        <section className="meus-pedidos" aria-labelledby="titulo-meus-pedidos">
+          <div className="secao__cabecalho">
+            <div>
+              <h2 id="titulo-meus-pedidos">Neste celular</h2>
+            </div>
+            <span className="secao__contagem">{pedidosLocais.length}</span>
+          </div>
+          <ul className="lista-pedidos">
+            {pedidosLocais.map((pedido) => {
+              const atualizado = pedido.vistoEm !== pedido.atualizadoEm
+              return (
+                <li key={pedido.protocolo}>
+                  <button
+                    type="button"
+                    className={`pedido-card${atualizado ? ' is-atualizado' : ''}`}
+                    onClick={() => abrirPedido(pedido.protocolo)}
+                    aria-label={`Abrir ${pedido.protocolo}, ${pedido.tipoTitulo ?? 'serviço'}`}
+                  >
+                    <span className="pedido-card__topo">
+                      <code>{pedido.protocolo}</code>
+                      <StatusBadge status={pedido.status} />
+                    </span>
+                    <strong className="pedido-card__titulo">{pedido.tipoTitulo ?? 'Serviço'}</strong>
+                    <span className="pedido-card__endereco">{pedido.endereco}</span>
+                    <span className="pedido-card__rodape">
+                      <span>Atualizado em {formatarDataHora(pedido.atualizadoEm)}</span>
+                      {atualizado && (
+                        <span className="pedido-card__novo">
+                          <span className="pedido-card__ponto" aria-hidden="true" />
+                          Atualizado
+                        </span>
+                      )}
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      )}
+
+      {!resultado && !carregando && pedidosLocais.length === 0 && minhas.length === 0 && (
+        <div className="cartao estado-vazio estado-vazio--compacto">
+          <p>Você ainda não fez nenhum pedido neste celular.</p>
+          <Link className="botao botao--primario botao--grande" to="/nova-solicitacao">
+            <Plus aria-hidden="true" />
+            Fazer um pedido
+          </Link>
+        </div>
+      )}
+
+      <form className="cartao consulta" onSubmit={aoEnviar} noValidate>
+        <div className="consulta__campos">
+          <div className={`campo${aviso ? ' campo--erro' : ''}`}>
+            <label htmlFor="protocolo">Procurar pelo número do pedido</label>
+            <div className="campo__controle campo__controle--busca">
+              <Search aria-hidden="true" />
+              <input
+                ref={campoRef}
+                id="protocolo"
+                type="text"
+                inputMode="text"
+                autoComplete="off"
+                spellCheck={false}
+                placeholder="PREF-2026-000001"
+                value={valor}
+                onChange={(evento) => {
+                  setValor(evento.target.value.toUpperCase())
+                  setAviso('')
+                }}
+                aria-invalid={Boolean(aviso)}
+                aria-describedby={aviso ? 'erro-protocolo' : 'ajuda-protocolo'}
+              />
+            </div>
+            <p className="campo__ajuda" id="ajuda-protocolo">
+              É o número que apareceu quando o pedido foi enviado.
+            </p>
+            {aviso && (
+              <p className="campo__erro" id="erro-protocolo">
+                {aviso}
+              </p>
+            )}
+          </div>
+        </div>
+
+        <button type="submit" className="botao botao--secundario botao--grande" disabled={carregando}>
+          {carregando ? (
+            <>
+              <LoaderCircle className="girando" aria-hidden="true" />
+              Buscando
+            </>
+          ) : (
+            <>
+              <Search aria-hidden="true" />
+              Buscar
+            </>
+          )}
+        </button>
+      </form>
+
+      {pedidos.length > 0 && <AvisoNotificacoes />}
     </div>
   )
 }

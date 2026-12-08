@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 // O Service Worker poderia responder do cache e mascarar as falhas simuladas.
 test.use({ serviceWorkers: 'block' })
 
-const SERVICO = 'Iluminação pública'
+const SERVICO = 'Luz da rua'
 const DESCRICAO = 'Lâmpada apagada no teste de envio sem conexão com o servidor.'
 const ENDERECO = 'Rua das Acácias, 120 - Centro'
 
@@ -17,15 +17,11 @@ function erro502(route) {
   })
 }
 
-async function preencherAteRevisao(page) {
+async function preencherAteEnvio(page) {
   await page.locator('.escolha-servico', { hasText: SERVICO }).click()
-  await page.getByRole('button', { name: 'Continuar' }).click()
-  await page.getByRole('button', { name: 'Pular por enquanto' }).click()
-  await page.locator('#descricao').fill(DESCRICAO)
   await page.locator('#endereco').fill(ENDERECO)
   await page.getByRole('button', { name: 'Continuar' }).click()
-  await page.getByRole('button', { name: 'Continuar' }).click()
-  await expect(page.getByRole('heading', { name: 'Revise antes de enviar' })).toBeVisible()
+  await page.locator('#descricao').fill(DESCRICAO)
 }
 
 async function lerFila(page) {
@@ -34,14 +30,14 @@ async function lerFila(page) {
 
 test('envio com 502 fica na fila e é concluído quando o servidor volta', async ({ page }) => {
   await page.goto('/nova-solicitacao')
-  await preencherAteRevisao(page)
+  await preencherAteEnvio(page)
 
   await page.route('**/api/solicitacoes', (route) => {
     if (route.request().method() !== 'POST') return route.continue()
     return erro502(route)
   })
 
-  await page.getByRole('button', { name: 'Enviar solicitação' }).click()
+  await page.getByRole('button', { name: 'Enviar pedido' }).click()
   await expect(page.getByRole('heading', { name: 'Pedido salvo' })).toBeVisible()
 
   const fila = await lerFila(page)
@@ -78,11 +74,36 @@ test('catálogo salvo mantém o formulário quando a API de serviços falha', as
 
   // Sem rede, o envio nem chega a chamar a API: vai direto para a fila.
   await context.setOffline(true)
-  await preencherAteRevisao(page)
-  await page.getByRole('button', { name: 'Salvar no aparelho' }).click()
+  await preencherAteEnvio(page)
+  await page.getByRole('button', { name: 'Guardar pedido' }).click()
   await expect(page.getByRole('heading', { name: 'Pedido salvo' })).toBeVisible()
 
   const fila = await lerFila(page)
   expect(fila).toHaveLength(1)
   expect(fila[0].payload.endereco).toBe(ENDERECO)
+})
+
+test('pedido só com o GPS é enviado sem escrever rua nem descrição', async ({ page, context }) => {
+  await context.grantPermissions(['geolocation'])
+  await context.setGeolocation({ latitude: -9.3631, longitude: -62.5852 })
+  await page.goto('/nova-solicitacao')
+  await page.locator('.escolha-servico', { hasText: SERVICO }).click()
+
+  // Sem local, o botão explica o que falta.
+  await page.getByRole('button', { name: 'Continuar' }).click()
+  await expect(page.getByRole('alert')).toContainText('Estou no local')
+
+  await page.getByRole('button', { name: 'Estou no local' }).click()
+  await expect(page.getByText('Local marcado', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Continuar' }).click()
+
+  const envio = page.waitForRequest(
+    (requisicao) =>
+      requisicao.method() === 'POST' && requisicao.url().endsWith('/api/solicitacoes'),
+  )
+  await page.getByRole('button', { name: 'Enviar pedido' }).click()
+  const corpo = (await envio).postDataJSON()
+  expect(corpo.endereco).toBe('Local marcado pelo GPS')
+  expect(corpo.descricao).toBe('Pedido sobre luz da rua.')
+  await expect(page.getByRole('heading', { name: 'Pedido enviado!' })).toBeVisible()
 })

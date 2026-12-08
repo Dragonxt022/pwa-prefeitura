@@ -9,11 +9,11 @@ export function useCep({ cep, endereco, online, limiteEndereco, aoAlterarEnderec
   async function buscar() {
     const digitos = cep.replace(/\D/g, '')
     if (digitos.length !== 8) {
-      setMensagem('Informe um CEP com 8 dígitos.')
+      setMensagem('O CEP tem 8 números. Confira e tente de novo.')
       return
     }
     if (!online) {
-      setMensagem('Sem conexão. Preencha o endereço manualmente.')
+      setMensagem('Sem internet. Escreva o nome da rua.')
       return
     }
 
@@ -39,17 +39,17 @@ export function useCep({ cep, endereco, online, limiteEndereco, aoAlterarEnderec
       if (resultado) {
         aoAlterarEndereco(resultado)
         setMensagem(
-          `Endereço localizado em ${dados.localidade}/${dados.uf}. Complete com o número e o complemento.`,
+          `Achamos a rua em ${dados.localidade}/${dados.uf}. Agora escreva o número.`,
         )
         requestAnimationFrame(() => enderecoRef.current?.focus())
       } else {
-        setMensagem('O CEP não trouxe um logradouro. Preencha o endereço manualmente.')
+        setMensagem('Esse CEP não diz o nome da rua. Escreva o nome da rua.')
       }
     } catch (erro) {
       setMensagem(
         erro?.name === 'AbortError'
-          ? 'A consulta demorou. Preencha o endereço manualmente.'
-          : 'Não foi possível consultar o CEP. Preencha o endereço manualmente.',
+          ? 'Demorou demais. Escreva o nome da rua.'
+          : 'Não deu para procurar o CEP. Escreva o nome da rua.',
       )
     } finally {
       window.clearTimeout(timer)

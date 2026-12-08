@@ -31,3 +31,12 @@ test('não confunde endereços diferentes', () => {
     assert.ok(!iguais(a, b), `${a} != ${b}`)
   }
 })
+
+test('local marcado só pelo GPS não conta como mesmo endereço', () => {
+  const gps = interpretarEndereco('Local marcado pelo GPS')
+  assert.equal(mesmoLocal(gps, interpretarEndereco('Local marcado pelo GPS')), false)
+  assert.equal(
+    mesmoLocal(gps, interpretarEndereco('Local marcado pelo GPS (perto)')),
+    false,
+  )
+})

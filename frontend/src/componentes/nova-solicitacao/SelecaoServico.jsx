@@ -1,79 +1,55 @@
-import { Clock3, Search } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { visualServico } from '../../utils/visual'
 
 export default function SelecaoServico({
-  servicos,
   servicosFiltrados,
   buscaServico,
   aoBuscarServico,
   tipoSelecionado,
-  erroTipo,
   aoSelecionarServico,
 }) {
   return (
-    <fieldset
-      className={`campo campo--servicos${erroTipo ? ' campo--erro' : ''}`}
-      aria-describedby={erroTipo ? 'erro-tipo ajuda-servicos' : 'ajuda-servicos'}
-    >
-      <legend>Serviço</legend>
-      <div className="campo-busca campo-busca--form">
+    <>
+      <div className="campo-busca">
         <Search className="campo-busca__icone" aria-hidden="true" />
         <label className="sr-only" htmlFor="busca-servico-form">
-          Buscar serviço
+          Procurar o problema
         </label>
         <input
           id="busca-servico-form"
           type="search"
-          placeholder="Busque pelo nome ou assunto"
+          placeholder="Procurar (ex.: lâmpada)"
           value={buscaServico}
           onChange={(evento) => aoBuscarServico(evento.target.value)}
           aria-controls="lista-servicos"
-          aria-describedby="ajuda-servicos"
         />
       </div>
-      <p className="campo__ajuda" id="ajuda-servicos">
-        {servicos.length} serviços disponíveis. A busca não altera o serviço escolhido.
-      </p>
-      <div className="escolha-servicos" id="lista-servicos">
+
+      <ul className="grade-opcoes" id="lista-servicos">
         {servicosFiltrados.map((servico) => {
           const { Icone, tom } = visualServico(servico)
           const selecionado = tipoSelecionado === servico.id
           return (
-            <label
-              key={servico.id}
-              className={`escolha-servico tom-${tom}${selecionado ? ' is-selecionado' : ''}`}
-            >
-              <input
-                type="radio"
-                name="tipo"
-                value={servico.id}
-                checked={selecionado}
-                onChange={() => aoSelecionarServico(servico.id)}
-                className="sr-only"
-              />
-              <span className="escolha-servico__icone">
-                <Icone aria-hidden="true" />
-              </span>
-              <span className="escolha-servico__rotulo">{servico.titulo}</span>
-              <span className="escolha-servico__categoria">{servico.categoria}</span>
-              <span className="escolha-servico__prazo">
-                <Clock3 aria-hidden="true" />
-                {servico.prazoDias} dias
-              </span>
-            </label>
+            <li key={servico.id}>
+              <button
+                type="button"
+                className={`opcao escolha-servico tom-${tom}${selecionado ? ' is-selecionado' : ''}`}
+                aria-pressed={selecionado}
+                onClick={() => aoSelecionarServico(servico.id)}
+              >
+                <span className="opcao__icone">
+                  <Icone aria-hidden="true" />
+                </span>
+                <span className="opcao__titulo">{servico.titulo}</span>
+              </button>
+            </li>
           )
         })}
-      </div>
-      {servicosFiltrados.length === 0 && (
-        <p className="campo__ajuda" role="status">
-          Nenhum serviço encontrado. Tente outro termo.
-        </p>
-      )}
-      {erroTipo && (
-        <p className="campo__erro" id="erro-tipo">
-          {erroTipo}
-        </p>
-      )}
-    </fieldset>
+      </ul>
+
+      <p className="campo__ajuda" role="status">
+        {servicosFiltrados.length === 0 ? 'Não achamos. Tente outra palavra.' : ''}
+      </p>
+    </>
   )
 }

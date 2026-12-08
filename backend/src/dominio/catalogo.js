@@ -182,7 +182,7 @@ export const setoresSemente = [
 export const servicosSemente = [
   {
     id: 'iluminacao',
-    titulo: 'Iluminação pública',
+    titulo: 'Luz da rua',
     descricao: 'Poste apagado, lâmpada queimada, luminária danificada ou fiação exposta.',
     categoria: 'Infraestrutura',
     prazoDias: 5,
@@ -194,7 +194,7 @@ export const servicosSemente = [
   },
   {
     id: 'pavimentacao',
-    titulo: 'Buracos e pavimentação',
+    titulo: 'Buraco na rua ou calçada',
     descricao: 'Buraco na via, afundamento de asfalto, calçada quebrada ou meio-fio danificado.',
     categoria: 'Infraestrutura',
     prazoDias: 15,
@@ -206,7 +206,7 @@ export const servicosSemente = [
   },
   {
     id: 'limpeza',
-    titulo: 'Coleta de lixo e limpeza',
+    titulo: 'Lixo e entulho',
     descricao: 'Lixo acumulado, entulho em via pública, poda de mato ou limpeza de bueiro.',
     categoria: 'Zeladoria',
     prazoDias: 3,
@@ -218,7 +218,7 @@ export const servicosSemente = [
   },
   {
     id: 'poda',
-    titulo: 'Poda de árvores',
+    titulo: 'Árvore e poda',
     descricao: 'Galhos sobre a rede elétrica, árvore com risco de queda ou poda de rotina.',
     categoria: 'Meio ambiente',
     prazoDias: 10,
@@ -230,7 +230,7 @@ export const servicosSemente = [
   },
   {
     id: 'fiscalizacao',
-    titulo: 'Fiscalização de terrenos',
+    titulo: 'Terreno abandonado',
     descricao: 'Terreno abandonado, mato alto, descarte irregular ou construção irregular.',
     categoria: 'Fiscalização',
     prazoDias: 20,
@@ -242,7 +242,7 @@ export const servicosSemente = [
   },
   {
     id: 'sinalizacao',
-    titulo: 'Sinalização de trânsito',
+    titulo: 'Trânsito e placas',
     descricao: 'Placa danificada, faixa apagada, semáforo com defeito ou falta de sinalização.',
     categoria: 'Mobilidade',
     prazoDias: 7,
@@ -254,7 +254,7 @@ export const servicosSemente = [
   },
   {
     id: 'zeladoria',
-    titulo: 'Zeladoria urbana',
+    titulo: 'Bueiro, praça e esgoto',
     descricao: 'Bueiro entupido, calçada danificada, praça, mobiliário ou esgoto a céu aberto.',
     categoria: 'Zeladoria',
     prazoDias: 7,
@@ -267,7 +267,7 @@ export const servicosSemente = [
   },
   {
     id: 'meio_ambiente',
-    titulo: 'Meio ambiente',
+    titulo: 'Queimada, poluição e animais',
     descricao: 'Descarte irregular, queimada, poluição, maus-tratos a animais ou risco ambiental.',
     categoria: 'Meio ambiente',
     prazoDias: 10,

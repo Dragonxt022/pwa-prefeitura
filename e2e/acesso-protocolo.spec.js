@@ -5,22 +5,17 @@ test.describe.configure({ mode: 'serial' })
 test('cria pedido, permite consultar pelo protocolo e imprime', async ({ page, browser }) => {
   await page.goto('/nova-solicitacao')
 
-  await expect(page.getByRole('heading', { name: 'O que aconteceu?' })).toBeVisible()
-  await page.locator('.escolha-servico', { hasText: 'Iluminação pública' }).click()
-  await expect(page.locator('input[name="tipo"][value="iluminacao"]')).toBeChecked()
+  await expect(page.getByRole('heading', { name: 'Qual é o problema?' })).toBeVisible()
+  await page.locator('.escolha-servico', { hasText: 'Luz da rua' }).click()
+  await page.locator('#endereco').fill('Rua do Teste E2E, 123 - Centro')
   await page.getByRole('button', { name: 'Continuar' }).click()
-  await page.getByRole('button', { name: 'Pular por enquanto' }).click()
 
   await page.locator('#descricao').fill(
     'Poste apagado em frente ao número 123, próximo à praça do bairro.',
   )
-  await page.locator('#endereco').fill('Rua do Teste E2E, 123 - Centro')
-  await page.getByRole('button', { name: 'Continuar' }).click()
-  await page.getByRole('button', { name: 'Continuar' }).click()
+  await page.getByRole('button', { name: 'Enviar pedido' }).click()
 
-  await page.getByRole('button', { name: 'Enviar solicitação' }).click()
-
-  await expect(page.getByRole('heading', { name: 'Pronto!' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Pedido enviado!' })).toBeVisible()
   const protocolo = (await page.locator('.protocolo-caixa code').first().textContent()).trim()
   const codigo = (await page.locator('.protocolo-caixa--codigo code').textContent()).trim()
 
@@ -28,10 +23,10 @@ test('cria pedido, permite consultar pelo protocolo e imprime', async ({ page, b
   expect(codigo).toMatch(/^[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/)
   expect(page.url()).not.toContain(codigo)
   expect(page.url()).not.toContain(codigo.replaceAll('-', ''))
-  await expect(page.getByText(/não pode ser recuperado/i)).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Imprimir ou salvar PDF' })).toBeVisible()
+  await expect(page.getByText(/não pode ser recuperada/i)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Salvar comprovante' })).toBeVisible()
 
-  await page.locator('.cartao--confirmacao').getByRole('link', { name: 'Acompanhar' }).click()
+  await page.locator('.cartao--confirmacao').getByRole('link', { name: 'Ver andamento' }).click()
   await expect(page).toHaveURL(
     new RegExp(`/acompanhar\\?protocolo=${protocolo.replaceAll('-', '\\-')}`),
   )
@@ -73,7 +68,7 @@ test('cria pedido, permite consultar pelo protocolo e imprime', async ({ page, b
     await paginaLimpa.locator('#protocolo').fill('PREF-2026-999999')
     await paginaLimpa.getByRole('button', { name: 'Buscar', exact: true }).click()
     await expect(
-      paginaLimpa.getByRole('heading', { name: 'Protocolo não encontrado' }),
+      paginaLimpa.getByRole('heading', { name: 'Não achamos esse pedido' }),
     ).toBeVisible()
 
     expect(requisicoes.length).toBeGreaterThan(0)

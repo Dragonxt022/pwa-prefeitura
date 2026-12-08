@@ -3,9 +3,8 @@ import { expect, test } from '@playwright/test'
 test('menu flutuante alterna tema, texto ampliado e mantém as preferências', async ({ page }) => {
   await page.goto('/')
 
-  await expect(page.locator('.aviso-notificacoes')).toContainText(
-    /Ative as notificações|Notificações bloqueadas/,
-  )
+  // O aviso de notificações só aparece depois que a pessoa tem um pedido.
+  await expect(page.locator('.aviso-notificacoes')).toHaveCount(0)
 
   await page.getByRole('button', { name: 'Abrir menu de acessibilidade' }).click()
   await expect(page.getByRole('dialog', { name: 'Opções de acessibilidade' })).toBeVisible()

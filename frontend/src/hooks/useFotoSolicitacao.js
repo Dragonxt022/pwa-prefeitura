@@ -17,7 +17,7 @@ export function useFotoSolicitacao({ aoAlterarFoto }) {
     try {
       const preparada = await prepararFoto(arquivo)
       aoAlterarFoto(preparada.dataUrl)
-      setMensagem('Foto pronta. Metadados de localização foram removidos.')
+      setMensagem('Foto pronta.')
     } catch (falha) {
       setErro(falha.message)
     } finally {

@@ -15,6 +15,7 @@ export default function NovaSolicitacao() {
     return (
       <ConfirmacaoProtocolo
         protocolo={solicitacao.protocolo}
+        cidadao={solicitacao.cidadao}
         copiado={solicitacao.copiado}
         codigoCopiado={solicitacao.codigoCopiado}
         aoCopiar={solicitacao.copiarProtocolo}
@@ -37,44 +38,12 @@ export default function NovaSolicitacao() {
 
   return (
     <div className="pagina pagina--estreita">
-      <header className="cabecalho-pagina">
-        <p className="cabecalho-pagina__sobre">Nova solicitação</p>
-        <h1>O que aconteceu?</h1>
-        <p className="texto-suave">
-          Escolha o serviço, informe o local e, se puder, anexe uma foto.
-        </p>
-      </header>
-
       {solicitacao.erroServicos ? (
         <ErrorState erro={solicitacao.erroServicos} aoTentarNovamente={solicitacao.recarregar} />
       ) : solicitacao.carregando ? (
         <SkeletonBloco linhas={5} />
       ) : (
-        <FormularioSolicitacao
-          online={solicitacao.online}
-          enviando={solicitacao.enviando}
-          rascunhoStatus={solicitacao.rascunhoStatus}
-          servicos={solicitacao.servicos}
-          servicosFiltrados={solicitacao.servicosFiltrados}
-          buscaServico={solicitacao.buscaServico}
-          aoBuscarServico={solicitacao.definirBuscaServico}
-          aoSelecionarServico={solicitacao.selecionarServico}
-          formulario={solicitacao.formulario}
-          cidadao={solicitacao.cidadao}
-          filaAviso={solicitacao.avisoFila}
-          erros={solicitacao.erros}
-          erroGeral={solicitacao.erroGeral}
-          fotoErro={solicitacao.foto.erro}
-          cep={solicitacao.cep}
-          foto={solicitacao.foto}
-          localizacao={solicitacao.localizacao}
-          semelhantes={solicitacao.semelhantes}
-          consultandoSemelhantes={solicitacao.consultandoSemelhantes}
-          resumoErroRef={solicitacao.resumoErroRef}
-          aoAlterar={solicitacao.alterar}
-          aoAlterarCep={solicitacao.alterarCep}
-          aoEnviar={solicitacao.enviar}
-        />
+        <FormularioSolicitacao solicitacao={solicitacao} tipoInicial={tipoDaUrl} />
       )}
     </div>
   )

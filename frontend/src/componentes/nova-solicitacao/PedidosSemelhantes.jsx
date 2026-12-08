@@ -16,8 +16,8 @@ export default function PedidosSemelhantes({ semelhantes, consultando }) {
           <div>
             <strong>Pode já existir um pedido para este local</strong>
             <p>
-              Se foi você quem registrou, acompanhe pelo protocolo que recebeu. Se o
-              problema voltou ou é outro, envie normalmente.
+              Se foi você quem pediu, acompanhe pelo número que recebeu. Se o problema
+              voltou ou é outro, pode enviar.
             </p>
             <ul>
               {semelhantes.map((item, indice) => (

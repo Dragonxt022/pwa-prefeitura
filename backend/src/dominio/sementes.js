@@ -10,7 +10,7 @@ export const SOLICITACOES_SEMENTE = [
   {
     protocolo: 'PREF-2026-000001',
     tipo: 'iluminacao',
-    tipoTitulo: 'Iluminação pública',
+    tipoTitulo: 'Luz da rua',
     descricao: 'Poste da Rua das Palmeiras em frente ao número 120 está apagado há três noites.',
     endereco: 'Rua das Palmeiras, 120 - Centro',
     contato: null,
@@ -25,7 +25,7 @@ export const SOLICITACOES_SEMENTE = [
   {
     protocolo: 'PREF-2026-000002',
     tipo: 'limpeza',
-    tipoTitulo: 'Coleta de lixo e limpeza',
+    tipoTitulo: 'Lixo e entulho',
     descricao: 'Entulho descartado na calçada da Avenida Brasil, próximo ao ponto de ônibus.',
     endereco: 'Avenida Brasil, 900 - Jardim América',
     contato: null,
@@ -41,7 +41,7 @@ export const SOLICITACOES_SEMENTE = [
   {
     protocolo: 'PREF-2026-000003',
     tipo: 'pavimentacao',
-    tipoTitulo: 'Buracos e pavimentação',
+    tipoTitulo: 'Buraco na rua ou calçada',
     descricao: 'Buraco de aproximadamente um metro na Rua Sete de Setembro, na altura do número 45.',
     endereco: 'Rua Sete de Setembro, 45 - Vila Nova',
     contato: null,

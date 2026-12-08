@@ -8,35 +8,28 @@ export default function CampoLocalizacao({
   aoRemover,
 }) {
   return (
-    <fieldset className="campo">
-      <legend>
-        Localização <span className="campo__opcional">(opcional)</span>
-      </legend>
+    <div className="campo">
       {localizacao ? (
         <div className="localizacao-anexada">
           <span className="localizacao-anexada__icone">
             <LocateFixed aria-hidden="true" />
           </span>
           <div>
-            <strong>Localização anexada</strong>
-            <p>
-              {localizacao.latitude.toFixed(5)}, {localizacao.longitude.toFixed(5)}
-              {localizacao.precisao ? ` · precisão de ${localizacao.precisao} m` : ''}
-            </p>
+            <strong>Local marcado</strong>
             <a
               href={`https://www.openstreetmap.org/?mlat=${localizacao.latitude}&mlon=${localizacao.longitude}#map=18/${localizacao.latitude}/${localizacao.longitude}`}
               target="_blank"
               rel="noreferrer"
             >
-              Ver no mapa (online)
+              Ver no mapa
             </a>
           </div>
           <button
             type="button"
             className="botao botao--secundario botao--icone"
             onClick={aoRemover}
-            aria-label="Remover localização"
-            title="Remover localização"
+            aria-label="Desmarcar o local"
+            title="Desmarcar o local"
           >
             <X aria-hidden="true" />
           </button>
@@ -44,7 +37,7 @@ export default function CampoLocalizacao({
       ) : (
         <button
           type="button"
-          className="botao botao--secundario localizacao-botao"
+          className="botao botao--primario botao--grande"
           onClick={aoCapturar}
           disabled={localizando}
         >
@@ -53,17 +46,12 @@ export default function CampoLocalizacao({
           ) : (
             <LocateFixed aria-hidden="true" />
           )}
-          {localizando ? 'Obtendo localização' : 'Usar minha localização'}
+          {localizando ? 'Procurando' : 'Estou no local'}
         </button>
       )}
-      <p className="campo__ajuda">
-        A localização é opcional; o endereço continua sendo a referência principal.
+      <p className="campo__ajuda campo__ajuda--status" role="status" aria-live="polite">
+        {mensagem}
       </p>
-      {mensagem && (
-        <p className="campo__ajuda campo__ajuda--status" role="status" aria-live="polite">
-          {mensagem}
-        </p>
-      )}
-    </fieldset>
+    </div>
   )
 }

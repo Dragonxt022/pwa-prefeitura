@@ -3,6 +3,7 @@
  * parecidos. Exige o mesmo logradouro e numeração próxima: palavras genéricas
  * como "Rua" ou "Centro" não bastam para considerar dois pedidos iguais.
  */
+import { LOCAL_GPS } from '../../../shared/local-gps.js'
 import { normalizarTexto } from '../utils/texto.js'
 
 /** Diferença máxima de numeração para considerar o mesmo ponto da rua. */
@@ -36,6 +37,11 @@ function palavras(trecho) {
 
 /** Separa um endereço em tipo de logradouro, nome e numeração. */
 export function interpretarEndereco(endereco) {
+  // Só o GPS diz onde fica: dois pedidos assim não são o mesmo endereço.
+  if (normalizarTexto(endereco).startsWith(normalizarTexto(LOCAL_GPS))) {
+    return { tipo: null, nome: '', numero: null }
+  }
+
   const limpo = normalizarTexto(endereco)
     .replace(/\bs\s*\/\s*n\b[º°]?/g, ' ')
     .replace(/\b(?:numero|num|no|n)\b[\s.:º°]*(?=\d)/g, '')
